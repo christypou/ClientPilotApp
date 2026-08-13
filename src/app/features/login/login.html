@@ -1,0 +1,38 @@
+<div class="auth-page">
+  <form class="auth-card" (ngSubmit)="submit()">
+    <h1>ClientPilot</h1>
+    <p class="subtitle">{{ mode() === 'signup' ? 'Create your business account' : 'Sign in to your account' }}</p>
+
+    @if (mode() === 'signup') {
+      <label>
+        Business name
+        <input type="text" name="businessName" [(ngModel)]="businessName" required />
+      </label>
+      <label>
+        Your name
+        <input type="text" name="displayName" [(ngModel)]="displayName" required />
+      </label>
+    }
+
+    <label>
+      Email
+      <input type="email" name="email" [(ngModel)]="email" required />
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" [(ngModel)]="password" required minlength="6" />
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Please wait…' : mode() === 'signup' ? 'Create account' : 'Sign in' }}
+    </button>
+
+    <button type="button" class="link" (click)="toggleMode()">
+      {{ mode() === 'signup' ? 'Already have an account? Sign in' : "Don't have an account? Sign up" }}
+    </button>
+  </form>
+</div>

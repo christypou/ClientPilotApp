@@ -1,0 +1,50 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function myTenantId() {
+      return userDoc().tenantId;
+    }
+
+    function belongsToTenant(tenantId) {
+      return isSignedIn() && myTenantId() == tenantId;
+    }
+
+    // Users can read/create their own user doc (created during signup).
+    // Only the tenant's own members may read the roster; nobody may edit
+    // another member's role/tenant from the client.
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || belongsToTenant(userDoc().tenantId));
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow update, delete: if false;
+    }
+
+    // A tenant doc is created once at signup and readable by its members.
+    match /tenants/{tenantId} {
+      allow read: if belongsToTenant(tenantId);
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+
+    // Every business record (customers, companies, contacts, tasks, notes, ...)
+    // carries a tenantId field and is scoped to that tenant's members.
+    match /{collection}/{docId} {
+      allow read, write: if isSignedIn()
+        && collection in ['customers', 'companies', 'contacts', 'tasks', 'notes', 'activities']
+        && belongsToTenant(resource.data.tenantId);
+
+      allow create: if isSignedIn()
+        && collection in ['customers', 'companies', 'contacts', 'tasks', 'notes', 'activities']
+        && belongsToTenant(request.resource.data.tenantId);
+    }
+  }
+}

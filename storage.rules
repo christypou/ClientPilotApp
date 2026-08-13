@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function myTenantId() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.tenantId;
+    }
+
+    // Files are stored under /tenants/{tenantId}/... so isolation is
+    // enforced by matching the path segment against the caller's tenant.
+    match /tenants/{tenantId}/{allPaths=**} {
+      allow read, write: if isSignedIn() && myTenantId() == tenantId;
+    }
+  }
+}

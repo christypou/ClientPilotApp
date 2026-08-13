@@ -1,0 +1,12 @@
+<div class="dashboard">
+  <header>
+    <h1>{{ tenant()?.name ?? 'ClientPilot' }}</h1>
+    <div class="user">
+      <span>{{ appUser()?.displayName }}</span>
+      <button (click)="logout()">Log out</button>
+    </div>
+  </header>
+
+  <p>Signed in as {{ appUser()?.email }} — tenant ID: {{ tenant()?.id }}</p>
+  <p class="placeholder">Dashboard widgets go here.</p>
+</div>
